@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reto Ventanilla Única</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #5c667a;
+      --paper: #f7f4ec;
+      --panel: #ffffff;
+      --teal: #137b7f;
+      --teal-dark: #0d595d;
+      --coral: #d94f3d;
+      --gold: #f3b238;
+      --green: #1d8f5f;
+      --red: #bf2f3d;
+      --line: #d8d2c5;
+      --shadow: 0 18px 45px rgba(23, 32, 51, .18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(243, 178, 56, .24), transparent 30%),
+        linear-gradient(135deg, #e7f3f1 0%, var(--paper) 46%, #f8e3d9 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .game {
+      width: min(1040px, 100%);
+      min-height: min(720px, calc(100vh - 48px));
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      background: rgba(255, 255, 255, .72);
+      border: 1px solid rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .side {
+      position: relative;
+      padding: 32px;
+      background: #172033;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .side::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(19, 123, 127, .88), rgba(23, 32, 51, .96)),
+        url("data:image/svg+xml,%3Csvg width='320' height='720' viewBox='0 0 320 720' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.18' stroke-width='2'%3E%3Cpath d='M34 76h84v108H34zM64 112h116v86H64zM44 326h120v86H44zM96 420h150v94H96zM52 558h86v94H52z'/%3E%3Cpath d='M70 102h44M70 126h70M70 150h48M122 354h92M122 380h58M126 452h70M126 480h96M78 590h40M78 616h70'/%3E%3Ccircle cx='248' cy='154' r='38'/%3E%3Cpath d='M230 154l14 14 30-34'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+    }
+
+    .side > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 5vw, 3.15rem);
+      line-height: .98;
+      letter-spacing: 0;
+    }
+
+    .tagline {
+      margin: 0;
+      color: rgba(255, 255, 255, .78);
+      line-height: 1.5;
+      font-size: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      width: fit-content;
+      padding: 9px 12px;
+      border: 1px solid rgba(255, 255, 255, .22);
+      background: rgba(255, 255, 255, .1);
+      font-weight: 700;
+      font-size: .9rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .stat {
+      border: 1px solid rgba(255, 255, 255, .18);
+      padding: 14px;
+      background: rgba(255, 255, 255, .1);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: rgba(255, 255, 255, .72);
+      font-size: .78rem;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .main {
+      padding: clamp(22px, 4vw, 44px);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .progress-wrap {
+      display: grid;
+      gap: 8px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: .9rem;
+    }
+
+    .progress {
+      height: 12px;
+      background: #e8e1d4;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--gold));
+      transition: width .25s ease;
+    }
+
+    .score-pill {
+      min-width: 118px;
+      padding: 13px 16px;
+      text-align: center;
+      color: white;
+      background: var(--teal);
+      font-weight: 800;
+    }
+
+    .question-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: clamp(20px, 4vw, 34px);
+      min-height: 430px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .question-number {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--coral);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: .82rem;
+    }
+
+    .question {
+      margin: 16px 0 0;
+      font-size: clamp(1.45rem, 3vw, 2.25rem);
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .answers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .answer {
+      min-height: 86px;
+      border: 2px solid var(--line);
+      background: #fffdfa;
+      color: var(--ink);
+      text-align: left;
+      padding: 16px;
+      font: inherit;
+      font-weight: 760;
+      cursor: pointer;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease;
+    }
+
+    .answer:hover:not(:disabled),
+    .answer:focus-visible:not(:disabled) {
+      outline: none;
+      border-color: var(--teal);
+      transform: translateY(-2px);
+    }
+
+    .answer:disabled {
+      cursor: default;
+    }
+
+    .answer.correct {
+      border-color: var(--green);
+      background: #e7f7ee;
+    }
+
+    .answer.wrong {
+      border-color: var(--red);
+      background: #ffe9eb;
+    }
+
+    .feedback {
+      min-height: 44px;
+      color: var(--muted);
+      font-weight: 720;
+      line-height: 1.35;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .primary,
+    .secondary {
+      border: 0;
+      min-height: 48px;
+      padding: 0 18px;
+      font: inherit;
+      font-weight: 850;
+      cursor: pointer;
+    }
+
+    .primary {
+      color: white;
+      background: var(--coral);
+    }
+
+    .primary:hover,
+    .primary:focus-visible {
+      background: #bd3f31;
+    }
+
+    .secondary {
+      color: var(--teal-dark);
+      background: transparent;
+      border: 2px solid var(--teal);
+    }
+
+    .secondary:hover,
+    .secondary:focus-visible {
+      background: #e4f2f1;
+    }
+
+    .result {
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: 22px;
+    }
+
+    .result-mark {
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      background: var(--gold);
+      color: var(--ink);
+      border: 8px solid #fff4d4;
+      border-radius: 50%;
+      font-size: 3rem;
+      font-weight: 900;
+    }
+
+    .result h2 {
+      margin: 0;
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: 1;
+    }
+
+    .result p {
+      max-width: 540px;
+      margin: 10px auto 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 0;
+        display: block;
+      }
+
+      .game {
+        min-height: 100vh;
+        grid-template-columns: 1fr;
+        width: 100%;
+      }
+
+      .side {
+        min-height: 260px;
+        padding: 26px;
+      }
+
+      .main {
+        padding: 20px;
+      }
+
+      .topbar,
+      .answers {
+        grid-template-columns: 1fr;
+      }
+
+      .score-pill {
+        justify-self: stretch;
+      }
+
+      .question-panel,
+      .result {
+        min-height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="Juego de preguntas sobre Ventanilla Única de Correspondencia">
+    <aside class="side">
+      <div>
+        <div class="badge" aria-label="Tema del juego">📬 Gestión documental</div>
+        <h1>Reto Ventanilla Única</h1>
+        <p class="tagline">Responde, suma puntos y repasa el flujo documental de una forma rápida.</p>
+      </div>
+
+      <div class="stats" aria-label="Resumen de partida">
+        <div class="stat">
+          <strong id="sideQuestion">1/13</strong>
+          <span>Pregunta</span>
+        </div>
+        <div class="stat">
+          <strong id="sideScore">0</strong>
+          <span>Puntos</span>
+        </div>
+      </div>
+    </aside>
+
+    <section class="main">
+      <div class="topbar">
+        <div class="progress-wrap" aria-label="Progreso">
+          <div class="progress-label">
+            <span id="progressText">Pregunta 1 de 13</span>
+            <span id="percentText">0%</span>
+          </div>
+          <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+        </div>
+        <div class="score-pill" id="scorePill">0 puntos</div>
+      </div>
+
+      <section class="question-panel" id="quizPanel">
+        <div>
+          <div class="question-number" id="questionNumber">Pregunta 1</div>
+          <h2 class="question" id="questionText"></h2>
+        </div>
+
+        <div class="answers" id="answers" aria-label="Opciones de respuesta"></div>
+
+        <div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="actions">
+            <button class="secondary" id="shuffleBtn" type="button">Nueva mezcla</button>
+            <button class="primary hidden" id="nextBtn" type="button">Siguiente</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="question-panel result hidden" id="resultPanel" aria-live="polite">
+        <div>
+          <div class="result-mark" id="finalScore">0</div>
+          <h2 id="resultTitle">Resultado</h2>
+          <p id="resultText"></p>
+        </div>
+        <button class="primary" id="restartBtn" type="button">Jugar otra vez</button>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        text: "¿Cuál es la función principal de la Ventanilla Única de Correspondencia?",
+        correct: "Gestionar documentos de entrada y salida",
+        options: ["Vender productos", "Gestionar documentos de entrada y salida", "Contratar personal", "Realizar pagos"]
+      },
+      {
+        text: "¿Qué área recibe inicialmente los documentos?",
+        correct: "Recepción",
+        options: ["Archivo", "Distribución", "Recepción", "Gerencia"]
+      },
+      {
+        text: "¿Qué proceso asigna un número consecutivo al documento?",
+        correct: "Radicación",
+        options: ["Clasificación", "Archivo", "Distribución", "Radicación"]
+      },
+      {
+        text: "¿Cuál es la función del área de clasificación?",
+        correct: "Organizar documentos según su tipo o destino",
+        options: ["Cobrar facturas", "Organizar documentos según su tipo o destino", "Firmar contratos", "Crear correos electrónicos"]
+      },
+      {
+        text: "¿Qué herramienta tecnológica se usa para digitalizar documentos?",
+        correct: "Escáner",
+        options: ["Televisor", "Escáner", "Parlante", "Calculadora"]
+      },
+      {
+        text: "¿Qué significa la sigla TRD?",
+        correct: "Tabla de Retención Documental",
+        options: ["Tarjeta de Registro Digital", "Tabla de Retención Documental", "Tiempo de Respuesta Digital", "Transferencia Rápida de Datos"]
+      },
+      {
+        text: "¿Cuál es una ventaja de la Ventanilla Única digital?",
+        correct: "Acceso rápido y trazabilidad",
+        options: ["Mayor pérdida de documentos", "Más uso de papel", "Acceso rápido y trazabilidad", "Menor organización"]
+      },
+      {
+        text: "¿Qué área se encarga de entregar documentos a las dependencias?",
+        correct: "Distribución interna",
+        options: ["Distribución interna", "Recepción", "Archivo histórico", "Sistemas"]
+      },
+      {
+        text: "¿Qué elemento ayuda a proteger la información documental?",
+        correct: "Contraseñas y control de acceso",
+        options: ["Contraseñas y control de acceso", "Música ambiental", "Decoración de oficina", "Redes sociales"]
+      },
+      {
+        text: "¿Cuál es el orden correcto del flujo documental?",
+        correct: "Recepción → Radicación → Clasificación → Distribución",
+        options: ["Archivo → Recepción → Distribución", "Recepción → Radicación → Clasificación → Distribución", "Clasificación → Recepción → Archivo", "Distribución → Recepción → Radicación"]
+      },
+      {
+        text: "¿Qué beneficio aporta la era digital a la correspondencia?",
+        correct: "Automatización y rapidez",
+        options: ["Procesos más lentos", "Menos control documental", "Automatización y rapidez", "Eliminación de archivos digitales"]
+      },
+      {
+        text: "¿Qué se debe hacer después de radicar un documento recibido?",
+        correct: "Clasificarlo y enviarlo al área correspondiente",
+        options: ["Guardarlo sin revisión", "Clasificarlo y enviarlo al área correspondiente", "Eliminarlo del sistema", "Publicarlo en redes sociales"]
+      },
+      {
+        text: "¿Para qué sirve la trazabilidad documental?",
+        correct: "Conocer el recorrido y estado de un documento",
+        options: ["Cambiar el color de los archivos", "Conocer el recorrido y estado de un documento", "Evitar el registro de documentos", "Reemplazar todas las firmas"]
+      }
+    ];
+
+    const state = {
+      order: [],
+      current: 0,
+      score: 0,
+      answered: false,
+      attempts: 0
+    };
+
+    const els = {
+      sideQuestion: document.querySelector("#sideQuestion"),
+      sideScore: document.querySelector("#sideScore"),
+      progressText: document.querySelector("#progressText"),
+      percentText: document.querySelector("#percentText"),
+      progressBar: document.querySelector("#progressBar"),
+      scorePill: document.querySelector("#scorePill"),
+      questionNumber: document.querySelector("#questionNumber"),
+      questionText: document.querySelector("#questionText"),
+      answers: document.querySelector("#answers"),
+      feedback: document.querySelector("#feedback"),
+      nextBtn: document.querySelector("#nextBtn"),
+      shuffleBtn: document.querySelector("#shuffleBtn"),
+      quizPanel: document.querySelector("#quizPanel"),
+      resultPanel: document.querySelector("#resultPanel"),
+      finalScore: document.querySelector("#finalScore"),
+      resultTitle: document.querySelector("#resultTitle"),
+      resultText: document.querySelector("#resultText"),
+      restartBtn: document.querySelector("#restartBtn")
+    };
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startGame() {
+      state.order = shuffle(questions).map(question => ({
+        ...question,
+        options: shuffle(question.options)
+      }));
+      state.current = 0;
+      state.score = 0;
+      state.answered = false;
+      state.attempts = 0;
+      els.quizPanel.classList.remove("hidden");
+      els.resultPanel.classList.add("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const question = state.order[state.current];
+      const questionIndex = state.current + 1;
+      const progress = Math.round((state.current / questions.length) * 100);
+
+      state.answered = false;
+      state.attempts = 0;
+      els.questionNumber.textContent = `Pregunta ${questionIndex}`;
+      els.questionText.textContent = question.text;
+      els.feedback.textContent = "Tienes dos intentos para elegir la respuesta.";
+      els.nextBtn.classList.add("hidden");
+      els.progressText.textContent = `Pregunta ${questionIndex} de ${questions.length}`;
+      els.percentText.textContent = `${progress}%`;
+      els.progressBar.style.width = `${progress}%`;
+      els.sideQuestion.textContent = `${questionIndex}/${questions.length}`;
+      els.sideScore.textContent = state.score;
+      els.scorePill.textContent = `${state.score} puntos`;
+
+      els.answers.innerHTML = "";
+      question.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.type = "button";
+        button.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+        button.addEventListener("click", () => selectAnswer(button, option));
+        els.answers.append(button);
+      });
+    }
+
+    function selectAnswer(button, option) {
+      if (state.answered) return;
+
+      const question = state.order[state.current];
+      const isCorrect = option === question.correct;
+      state.attempts += 1;
+
+      if (isCorrect) {
+        state.answered = true;
+        state.score += 10;
+        button.classList.add("correct");
+        els.feedback.textContent = "¡Correcto! Muy bien, esa es la respuesta.";
+      } else {
+        button.classList.add("wrong");
+        button.disabled = true;
+
+        if (state.attempts < 2) {
+          els.feedback.textContent = "Respuesta incorrecta. Te queda un intento.";
+          return;
+        }
+
+        state.answered = true;
+        els.feedback.textContent = "Respuesta incorrecta. Ya usaste tus dos intentos.";
+      }
+
+      [...els.answers.children].forEach(answer => {
+        answer.disabled = true;
+      });
+
+      els.sideScore.textContent = state.score;
+      els.scorePill.textContent = `${state.score} puntos`;
+      els.nextBtn.textContent = state.current === questions.length - 1 ? "Ver resultado" : "Siguiente";
+      els.nextBtn.classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      if (state.current < questions.length - 1) {
+        state.current += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      const maxScore = questions.length * 10;
+      const percent = Math.round((state.score / maxScore) * 100);
+      els.quizPanel.classList.add("hidden");
+      els.resultPanel.classList.remove("hidden");
+      els.finalScore.textContent = state.score;
+      els.progressBar.style.width = "100%";
+      els.percentText.textContent = "100%";
+      els.progressText.textContent = `Partida terminada: ${state.score} de ${maxScore}`;
+      els.sideQuestion.textContent = `${questions.length}/${questions.length}`;
+
+      if (percent >= 85) {
+        els.resultTitle.textContent = "¡Excelente dominio!";
+        els.resultText.textContent = "Manejas muy bien la recepción, radicación, clasificación, distribución y trazabilidad documental.";
+      } else if (percent >= 60) {
+        els.resultTitle.textContent = "¡Buen avance!";
+        els.resultText.textContent = "Ya tienes una base clara. Repite la partida para reforzar las respuestas que fallaste.";
+      } else {
+        els.resultTitle.textContent = "A repasar un poco";
+        els.resultText.textContent = "Vuelve a intentarlo: el orden aleatorio te ayudará a practicar sin memorizar posiciones.";
+      }
+    }
+
+    els.nextBtn.addEventListener("click", nextQuestion);
+    els.restartBtn.addEventListener("click", startGame);
+    els.shuffleBtn.addEventListener("click", startGame);
+
+    startGame();
+  </script>
+</body>
+</html>
